@@ -20,6 +20,8 @@ import { STORAGE_KEYS } from "@/constants/storage";
 import { useCart } from "@/app/contexts/CartContext";
 import { useSession } from "next-auth/react";
 import { addressSchema } from "@/utils/validations";
+import SafeImage from "@/components/SafeImage";
+import { getLocalProductFallback } from "@/utils/productImage";
 
 type PaymentMethod = "upi" | "card" | "netbanking" | "cod" | "razorpay"
 
@@ -251,8 +253,15 @@ export default function CheckoutAddressPage() {
                   <div className="space-y-4 max-h-[300px] overflow-y-auto pr-2 custom-scrollbar">
                     {checkoutData.cart.map((product) => (
                       <div key={`${product._id}-${product.selectedVariantId || "default"}`} className="flex gap-4 items-start py-2">
-                        <div className="w-16 h-16 bg-white rounded-xl p-2 border border-stone-100 flex-shrink-0 shadow-sm">
-                          <img src={product.images[0]} alt={product.name} className="w-full h-full object-contain" />
+                        <div className="relative w-16 h-16 bg-white rounded-xl p-2 border border-stone-100 flex-shrink-0 shadow-sm overflow-hidden">
+                          <SafeImage
+                            src={product.images?.[0]}
+                            fallbackSrc={getLocalProductFallback(product)}
+                            alt={product.name}
+                            fill
+                            sizes="64px"
+                            className="object-contain p-1.5"
+                          />
                         </div>
                         <div className="flex-grow min-w-0">
                           <h3 className="text-[13px] font-medium text-[#052c22] leading-tight truncate">

@@ -35,11 +35,11 @@ export default async function Home() {
       <HeroSection />
       <FestivalBanner products={festiveProducts} />
       {/* HERO SUBTEXT */}
-      <BrandStorySection />
-      <FeatureStrip />
       <ReelShowcase />
       <CollectionDiscovery products={products} />
-      <PopularProducts products={products} />
+      <BrandStorySection />
+      <FeatureStrip />
+      {/* <PopularProducts products={products} /> */}
       {/* <SingleOrigins /> */}
       <AboutSection />
       <WhyChoose />
