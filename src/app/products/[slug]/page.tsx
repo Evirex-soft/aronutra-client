@@ -46,6 +46,25 @@ export default async function ProductDetailPage({
 
   const listify = (str: string) => str ? str.split('\n').filter(line => line.trim() !== '') : [];
 
+  const renderSpecsCard = (className: string) => (
+    <div className={`${className} grid-cols-1 sm:grid-cols-2 gap-4 p-4 sm:p-5 bg-white/5 rounded-2xl border border-white/10`}>
+      <div className="space-y-1">
+        <p className="text-[10px] uppercase text-[#d4af37] font-bold tracking-wider">Harvest Region</p>
+        <p className="text-xs sm:text-sm text-white/85 flex items-start gap-2 leading-snug">
+          <MapPin size={14} className="shrink-0 mt-0.5 text-[#d4af37]" />
+          <span>{product.harvestRegion}</span>
+        </p>
+      </div>
+      <div className="space-y-1">
+        <p className="text-[10px] uppercase text-[#d4af37] font-bold tracking-wider">Floral Source</p>
+        <p className="text-xs sm:text-sm text-white/85 flex items-start gap-2 leading-snug">
+          <Droplets size={14} className="shrink-0 mt-0.5 text-[#d4af37]" />
+          <span>{product.floralSource}</span>
+        </p>
+      </div>
+    </div>
+  );
+
   return (
     <div className="min-h-screen bg-[#052c22] text-[#FDFCF8] font-sans">
       <main className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-16 pt-24 pb-16">
@@ -62,23 +81,8 @@ export default async function ProductDetailPage({
               isBestSeller={isPackage || product.isFeatured}
             />
 
-            {/* Specs Grid Aligned Below Image */}
-            <div className="max-w-md lg:max-w-lg mx-auto grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 sm:p-5 bg-white/5 rounded-2xl border border-white/10">
-              <div className="space-y-1">
-                <p className="text-[10px] uppercase text-[#d4af37] font-bold tracking-wider">Harvest Region</p>
-                <p className="text-xs sm:text-sm text-white/85 flex items-start gap-2 leading-snug">
-                  <MapPin size={14} className="shrink-0 mt-0.5 text-[#d4af37]" />
-                  <span>{product.harvestRegion}</span>
-                </p>
-              </div>
-              <div className="space-y-1">
-                <p className="text-[10px] uppercase text-[#d4af37] font-bold tracking-wider">Floral Source</p>
-                <p className="text-xs sm:text-sm text-white/85 flex items-start gap-2 leading-snug">
-                  <Droplets size={14} className="shrink-0 mt-0.5 text-[#d4af37]" />
-                  <span>{product.floralSource}</span>
-                </p>
-              </div>
-            </div>
+            {/* Specs Grid Aligned Below Image on Desktop */}
+            {renderSpecsCard("hidden lg:grid max-w-md lg:max-w-lg mx-auto")}
           </div>
 
           {/* RIGHT: CONTENT & ACTIONS */}
@@ -127,6 +131,9 @@ export default async function ProductDetailPage({
               displayPrice={displayPrice}
               displayStock={displayStock}
             />
+
+            {/* Specs Grid Aligned Under Booking Card on Mobile */}
+            {renderSpecsCard("grid lg:hidden")}
 
             {/* Standard Trust Badges */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">

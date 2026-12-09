@@ -64,7 +64,7 @@ export default function ProductActions({
     };
 
     return (
-        <div className="space-y-4 p-5 sm:p-6 bg-white rounded-2xl text-[#052c22] shadow-xl">
+        <div className="w-full max-w-sm space-y-4 p-5 sm:p-6 bg-white rounded-2xl text-[#052c22] shadow-xl">
 
             {/* 1. VARIANT SELECTOR (Only if Single Product) */}
             {hasVariants && (
