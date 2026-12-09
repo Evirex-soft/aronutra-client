@@ -27,14 +27,7 @@ export default async function CollectionPage() {
                 {/* THE PACKAGE BANNER - Only show if a package exists */}
                 {discoveryPackage && (
                     <section className="mb-24 relative">
-                        <div className="bg-[#FFFDF8] border border-[#E8D9A8]/40 rounded-[3rem] p-8 pt-12 lg:p-12 lg:pt-14 shadow-[0_40px_100px_rgba(0,0,0,0.08)] relative">
-
-                            {/* Top Edge Center Best Seller Tag */}
-                            <div className="pointer-events-none absolute -top-4 inset-x-0 flex justify-center z-20">
-                                <span className="pointer-events-auto inline-block whitespace-nowrap bg-gradient-to-r from-[#d4af37] via-[#f0cf65] to-[#d4af37] text-[#052c22] px-7 py-2 rounded-full text-[11px] font-black uppercase tracking-[0.3em] shadow-[0_12px_30px_rgba(212,175,55,0.45)] ring-2 ring-white">
-                                    Best Seller
-                                </span>
-                            </div>
+                        <div className="bg-[#FFFDF8] border border-[#E8D9A8]/40 rounded-[3rem] p-8 lg:p-12 shadow-[0_40px_100px_rgba(0,0,0,0.08)] relative">
 
                             {/* Decorative Background Circles */}
                             <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]">
@@ -48,20 +41,11 @@ export default async function CollectionPage() {
 
                                     {/* Left: Text Content */}
                                     <div className="space-y-6">
-                                        <div className="flex flex-wrap items-center gap-3">
-                                            <div className="inline-flex items-center gap-3 bg-[#052c22] text-white px-5 py-2 rounded-full">
-                                                <Award size={14} className="text-[#d4af37]" />
-                                                <span className="text-[10px] font-black uppercase tracking-[0.3em]">
-                                                    {discoveryPackage.productType || "The Signature Collection"}
-                                                </span>
-                                            </div>
-
-                                            <div className="inline-flex items-center gap-2 bg-[#B91C1C]/10 border border-[#B91C1C]/30 text-[#B91C1C] px-4 py-2 rounded-full">
-                                                <span className="w-2 h-2 rounded-full bg-[#B91C1C] animate-pulse" />
-                                                <span className="text-[10px] font-black uppercase tracking-[0.2em]">
-                                                    Only 20–30 Units Left
-                                                </span>
-                                            </div>
+                                        <div className="inline-flex items-center gap-3 bg-[#052c22] text-white px-5 py-2 rounded-full">
+                                            <Award size={14} className="text-[#d4af37]" />
+                                            <span className="text-[10px] font-black uppercase tracking-[0.3em]">
+                                                {discoveryPackage.productType || "The Signature Collection"}
+                                            </span>
                                         </div>
 
                                         <h2 className="text-4xl lg:text-6xl font-serif text-[#052c22] leading-tight">
@@ -85,14 +69,19 @@ export default async function CollectionPage() {
 
                                     {/* Right: Product Image */}
                                     <div className="flex justify-center lg:justify-end">
-                                        <SafeImage
-                                            src={discoveryPackage.images?.[0]}
-                                            fallbackSrc={getLocalProductFallback(discoveryPackage)}
-                                            alt={discoveryPackage.name}
-                                            width={800}
-                                            height={800}
-                                            className="w-full max-w-[450px] md:max-w-[550px] lg:max-w-[650px] xl:max-w-[750px] h-auto object-contain rounded-4xl drop-shadow-[0_20px_50px_rgba(0,0,0,0.15)]"
-                                        />
+                                        <div className="relative inline-block">
+                                            <span className="absolute top-4 left-4 z-20 inline-block whitespace-nowrap bg-gradient-to-r from-[#d4af37] via-[#f0cf65] to-[#d4af37] text-[#052c22] px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-[0.25em] shadow-[0_10px_24px_rgba(212,175,55,0.45)] ring-2 ring-white">
+                                                Best Seller
+                                            </span>
+                                            <SafeImage
+                                                src={discoveryPackage.images?.[0]}
+                                                fallbackSrc={getLocalProductFallback(discoveryPackage)}
+                                                alt={discoveryPackage.name}
+                                                width={800}
+                                                height={800}
+                                                className="w-full max-w-[450px] md:max-w-[550px] lg:max-w-[650px] xl:max-w-[750px] h-auto object-contain rounded-4xl drop-shadow-[0_20px_50px_rgba(0,0,0,0.15)]"
+                                            />
+                                        </div>
                                     </div>
                                 </div>
 

@@ -124,7 +124,7 @@ const HeroSection = () => {
               priority={index === 0} // Only priority for first slide
               loading={index === 0 ? undefined : "lazy"}
               sizes="100vw"
-              className="hidden md:block object-cover brightness-[0.7] contrast-[1.05]"
+              className="hidden md:block object-cover"
             />
             {/* Mobile Image */}
             <Image
@@ -134,14 +134,14 @@ const HeroSection = () => {
               priority={index === 0}
               loading={index === 0 ? undefined : "lazy"}
               sizes="100vw"
-              className="block md:hidden object-cover brightness-[0.7] contrast-[1.05]"
+              className="block md:hidden object-cover"
             />
           </div>
         ))}
       </div>
 
-      {/* OVERLAY & GRAIN (Optimized) */}
-      <div className="absolute inset-0 z-[1] bg-gradient-to-br from-black/20 via-transparent to-black/40 pointer-events-none" />
+      {/* Subtle Brand Green Tint */}
+      <div className="absolute inset-0 z-[1] bg-gradient-to-r from-[#052c22]/45 via-[#052c22]/20 to-[#052c22]/10 pointer-events-none" />
 
       {/* Use a local grain or lighter CSS noise to avoid remote fetch lag */}
       <div className="absolute inset-0 z-10 opacity-[0.02] pointer-events-none mix-blend-overlay bg-noise" />

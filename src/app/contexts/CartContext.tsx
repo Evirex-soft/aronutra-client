@@ -27,7 +27,7 @@ interface CartContextType {
     cart: CartItem[];
     appliedCoupon: Coupon | null;
     addToCart: (product: CartItem, quantity?: number) => void;
-    buyNow: (product: CartItem) => void;
+    buyNow: (product: CartItem, quantity?: number) => void;
     removeFromCart: (productId: string) => void;
     updateQuantity: (productId: string, quantity: number) => void;
     getCartCount: () => number;

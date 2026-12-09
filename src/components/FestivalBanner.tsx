@@ -6,6 +6,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { IProduct } from "@/types/product";
 import { useCart, CartItem } from "@/app/contexts/CartContext";
+import { recordBookingUnits } from "@/components/UnitsLeftBadge";
 import SafeImage from "@/components/SafeImage";
 import { getLocalProductFallback } from "@/utils/productImage";
 
@@ -81,7 +82,7 @@ const formatCurrency = (amount: number) =>
   })}`;
 
 export default function FestivalBanner({ products = [] }: FestivalBannerProps) {
-  const { addToCart } = useCart();
+  const { buyNow } = useCart();
   const router = useRouter();
 
   const featuredTreats = useMemo(() => {
@@ -111,7 +112,7 @@ export default function FestivalBanner({ products = [] }: FestivalBannerProps) {
     return sorted.slice(0, 3);
   }, [products]);
 
-  const handleAddToCart = (product: IProduct | FestiveFallbackItem) => {
+  const handleShopNow = (product: IProduct | FestiveFallbackItem) => {
     if (isFallbackProduct(product)) {
       router.push("/collection");
       return;
@@ -138,7 +139,9 @@ export default function FestivalBanner({ products = [] }: FestivalBannerProps) {
           quantity: 1,
         };
 
-    addToCart(cartItem, 1);
+    buyNow(cartItem, 1);
+    recordBookingUnits(1);
+    router.push("/cart-checkout-address");
   };
 
   return (
@@ -296,10 +299,10 @@ export default function FestivalBanner({ products = [] }: FestivalBannerProps) {
                     <button
                       type="button"
                       disabled={isOutOfStock}
-                      onClick={() => handleAddToCart(product)}
+                      onClick={() => handleShopNow(product)}
                       className="inline-flex items-center justify-center px-4 py-2 rounded-full bg-[#B91C1C] text-white hover:bg-[#052c22] disabled:opacity-40 disabled:cursor-not-allowed text-[10px] font-black uppercase tracking-[0.14em] transition-all duration-300 cursor-pointer shrink-0 active:scale-95 shadow-[0_4px_14px_rgba(185,28,28,0.25)]"
                     >
-                      <span>{isOutOfStock ? "Sold Out" : "Cart"}</span>
+                      <span>{isOutOfStock ? "Sold Out" : "Shop Now"}</span>
                     </button>
                   </div>
                 </div>

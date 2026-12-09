@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight, Minus, Plus, Eye } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCart, CartItem } from "@/app/contexts/CartContext";
+import UnitsLeftBadge, { recordBookingUnits } from "@/components/UnitsLeftBadge";
 
 export default function BannerActions({ product }: { product: any }) {
     const router = useRouter();
@@ -27,6 +28,7 @@ export default function BannerActions({ product }: { product: any }) {
             selectedVariantId: product.variants?.[0]?._id || undefined
         };
         buyNow(item, quantity);
+        recordBookingUnits(quantity);
         router.push("/cart-checkout-address");
     };
 
@@ -54,6 +56,7 @@ export default function BannerActions({ product }: { product: any }) {
                             </span>
                         </div>
                     )}
+                    <UnitsLeftBadge className="mt-2" />
                 </div>
 
                 {/* 2. Controls Area */}

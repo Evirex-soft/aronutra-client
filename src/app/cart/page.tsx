@@ -6,6 +6,8 @@ import Link from "next/link";
 import { FaTag } from "react-icons/fa";
 import { ShoppingBag, Minus, Plus, ArrowRight, X, ChevronRight } from "lucide-react";
 import CouponModal from "@/components/CouponModal";
+import SafeImage from "@/components/SafeImage";
+import { getLocalProductFallback } from "@/utils/productImage";
 
 
 export default function CartPage() {
@@ -85,10 +87,13 @@ export default function CartPage() {
                                         <div className="flex items-start gap-4 md:gap-8 flex-1">
                                             {/* Image Container */}
                                             <div className="relative w-24 h-24 md:w-28 md:h-28 bg-white rounded-2xl overflow-hidden p-3 flex-shrink-0 group-hover:scale-105 transition-transform duration-500">
-                                                <img
-                                                    src={item.images?.[0] || "/placeholder.png"}
+                                                <SafeImage
+                                                    src={item.images?.[0]}
+                                                    fallbackSrc={getLocalProductFallback(item)}
                                                     alt={item.name}
-                                                    className="w-full h-full object-contain"
+                                                    fill
+                                                    sizes="112px"
+                                                    className="object-contain p-2"
                                                 />
                                             </div>
 
