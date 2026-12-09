@@ -7,8 +7,8 @@ import { ArrowLeft, ArrowRight, Volume2, VolumeX } from "lucide-react";
 export interface ReelItem {
   id: string;
   handle: string;
-  poster: string;
-  /** Add your hosted reel video URL here (e.g. Cloudinary / S3 MP4 URL) */
+  poster?: string;
+  /** Video path or URL */
   videoSrc?: string;
   instagramUrl?: string;
 }
@@ -17,36 +17,31 @@ const REELS_DATA: ReelItem[] = [
   {
     id: "reel-1",
     handle: "@aronutra_wellness",
-    poster: "/images/ritual.png",
-    videoSrc: "",
+    videoSrc: "/customer%20video/reel-1.mp4",
     instagramUrl: "https://www.instagram.com/aronutra_wellness",
   },
   {
     id: "reel-2",
     handle: "@aronutra_wellness",
-    poster: "/images/about_img.png",
-    videoSrc: "",
+    videoSrc: "/customer%20video/reel-2.mp4",
     instagramUrl: "https://www.instagram.com/aronutra_wellness",
   },
   {
     id: "reel-3",
     handle: "@aronutra_wellness",
-    poster: "/images/wellness.webp",
-    videoSrc: "",
+    videoSrc: "/customer%20video/reel-3.mp4",
     instagramUrl: "https://www.instagram.com/aronutra_wellness",
   },
   {
     id: "reel-4",
     handle: "@aronutra_wellness",
-    poster: "/images/nourish.png",
-    videoSrc: "",
+    videoSrc: "/customer%20video/reel-4.mp4",
     instagramUrl: "https://www.instagram.com/aronutra_wellness",
   },
   {
     id: "reel-5",
     handle: "@aronutra_wellness",
-    poster: "/images/wayanad.png",
-    videoSrc: "",
+    videoSrc: "/customer%20video/reel-5.mp4",
     instagramUrl: "https://www.instagram.com/aronutra_wellness",
   },
 ];
@@ -278,7 +273,7 @@ export default function ReelShowcase({ reels = REELS_DATA }: ReelShowcaseProps) 
                       preload={isCenter ? "auto" : "metadata"}
                       className="w-full h-full object-cover"
                     />
-                  ) : (
+                  ) : reel.poster ? (
                     <Image
                       src={reel.poster}
                       alt={reel.handle}
@@ -286,7 +281,7 @@ export default function ReelShowcase({ reels = REELS_DATA }: ReelShowcaseProps) 
                       sizes="(max-width: 640px) 185px, 255px"
                       className="object-cover"
                     />
-                  )}
+                  ) : null}
 
                   {/* Green/Dark Dimming Tint on Side Cards */}
                   <div
