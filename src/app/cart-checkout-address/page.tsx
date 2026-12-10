@@ -9,7 +9,9 @@ import {
   ShoppingBag,
   ArrowRight,
   ShieldCheck,
-  ChevronRight
+  ChevronRight,
+  Minus,
+  Plus
 } from "lucide-react"
 import { openRazorpay } from "@/utils/razorpay"
 import { toast } from "react-toastify"
@@ -41,7 +43,7 @@ export default function CheckoutAddressPage() {
   })
   const [errors, setErrors] = useState<Errors>({})
   const [isLoading, setIsLoading] = useState(false);
-  const { clearCart } = useCart();
+  const { clearCart, updateQuantity } = useCart();
   const [checkoutData, setCheckoutData] = useState<SavedCheckout | null>(null)
   const router = useRouter()
 
@@ -69,6 +71,86 @@ export default function CheckoutAddressPage() {
     setFormData((prev) => ({ ...prev, [field]: value }))
     setErrors((prev) => ({ ...prev, [field]: "" }))
   }
+
+  const handleCheckoutQtyChange = (
+    targetId: string | undefined,
+    targetVariantId: string | undefined,
+    delta: number
+  ) => {
+    if (!checkoutData || !targetId) return;
+
+    const updatedCart = checkoutData.cart.map((item) => {
+      const isMatch = targetVariantId
+        ? item._id === targetId && item.selectedVariantId === targetVariantId
+        : item._id === targetId;
+      if (!isMatch) return item;
+
+      const maxStock = item.stockQuantity > 0 ? item.stockQuantity : Infinity;
+      const nextQty = Math.min(maxStock, Math.max(1, item.quantity + delta));
+
+      if (delta > 0 && item.stockQuantity > 0 && item.quantity >= item.stockQuantity) {
+        toast.error(`Only ${item.stockQuantity} units available.`);
+      }
+
+      return { ...item, quantity: nextQty };
+    });
+
+    const originalTotal = updatedCart.reduce((sum, item) => sum + item.mrp * item.quantity, 0);
+    const cartTotal = updatedCart.reduce((sum, item) => sum + item.sellingPrice * item.quantity, 0);
+    const discount = originalTotal - cartTotal;
+
+    const coupon = checkoutData.appliedCoupon as {
+      type?: string;
+      value?: number;
+      minOrder?: number;
+      maxDiscount?: number;
+      discount?: number;
+    } | null;
+
+    let couponDiscount = 0;
+    if (coupon) {
+      const minOrder = coupon.minOrder ?? 0;
+      if (cartTotal >= minOrder) {
+        if (coupon.type === "FIXED_AMOUNT" && typeof coupon.value === "number") {
+          couponDiscount = coupon.value;
+        } else if (coupon.type === "PERCENTAGE" && typeof coupon.value === "number") {
+          const raw = (cartTotal * coupon.value) / 100;
+          couponDiscount = coupon.maxDiscount ? Math.min(raw, coupon.maxDiscount) : raw;
+        } else if (typeof coupon.discount === "number") {
+          couponDiscount = coupon.discount;
+        }
+      }
+    }
+
+    const netTotal = cartTotal - couponDiscount;
+    const shippingFee = updatedCart.length === 0 ? 0 : netTotal < 500 ? 50 : 0;
+    const finalTotal = Math.max(0, netTotal + shippingFee);
+
+    const updatedCheckout: SavedCheckout = {
+      ...checkoutData,
+      cart: updatedCart,
+      totals: {
+        originalTotal,
+        cartTotal,
+        discount,
+        couponDiscount,
+        shippingFee,
+        finalTotal,
+      },
+    };
+
+    setCheckoutData(updatedCheckout);
+    localStorage.setItem(STORAGE_KEYS.CHECKOUT, JSON.stringify(updatedCheckout));
+
+    const updatedItem = updatedCart.find((item) =>
+      targetVariantId
+        ? item._id === targetId && item.selectedVariantId === targetVariantId
+        : item._id === targetId
+    );
+    if (updatedItem) {
+      updateQuantity(targetId, updatedItem.quantity);
+    }
+  };
 
   const handleProceed = async () => {
     const validation = addressSchema.safeParse(formData)
@@ -267,17 +349,37 @@ export default function CheckoutAddressPage() {
                           <h3 className="text-[13px] font-medium text-[#052c22] leading-tight truncate">
                             {product.name}
                           </h3>
-                          <div className="flex items-center gap-2 mt-1">
-                            <span className="text-[9px] font-bold text-stone-400 uppercase tracking-tighter">
-                              Qty: {product.quantity}
-                            </span>
+                          <div className="flex flex-wrap items-center justify-between gap-2 mt-2">
+                            <div className="inline-flex items-center gap-2 bg-stone-50 border border-stone-200 rounded-full px-2 py-0.5">
+                              <button
+                                type="button"
+                                aria-label="Decrease quantity"
+                                onClick={() => handleCheckoutQtyChange(product._id, product.selectedVariantId, -1)}
+                                disabled={product.quantity <= 1}
+                                className="w-5 h-5 flex items-center justify-center text-stone-500 hover:text-[#052c22] disabled:opacity-30 cursor-pointer"
+                              >
+                                <Minus size={11} />
+                              </button>
+                              <span className="text-[11px] font-bold text-[#052c22] min-w-[14px] text-center">
+                                {product.quantity}
+                              </span>
+                              <button
+                                type="button"
+                                aria-label="Increase quantity"
+                                onClick={() => handleCheckoutQtyChange(product._id, product.selectedVariantId, 1)}
+                                className="w-5 h-5 flex items-center justify-center text-stone-500 hover:text-[#052c22] cursor-pointer"
+                              >
+                                <Plus size={11} />
+                              </button>
+                            </div>
+
                             {product.selectedWeight && (
                               <span className="text-[9px] font-black text-[#d4af37] uppercase tracking-widest bg-[#d4af37]/5 px-1.5 py-0.5 rounded">
                                 {product.selectedWeight}
                               </span>
                             )}
                           </div>
-                          <p className="text-xs font-bold text-[#052c22] mt-1">
+                          <p className="text-xs font-bold text-[#052c22] mt-1.5">
                             ₹{(product.sellingPrice * product.quantity).toLocaleString()}
                           </p>
                         </div>
