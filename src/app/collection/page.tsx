@@ -48,7 +48,7 @@ export default async function CollectionPage() {
                                             </span>
                                         </div>
 
-                                        <h2 className="text-2xl sm:text-3xl lg:text-4xl font-serif text-[#052c22] leading-[1.15] tracking-tight">
+                                        <h2 className="text-4xl sm:text-5xl lg:text-[52px] xl:text-6xl font-serif text-[#052c22] leading-[1.1] tracking-tight">
                                             {discoveryPackage.name}
                                         </h2>
 

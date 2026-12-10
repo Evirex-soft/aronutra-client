@@ -86,9 +86,11 @@ export default function CollectionDiscovery({ products: _products }: CollectionD
                   Luxury Wellness
                 </span>
 
-                <h2 className="hero-reveal font-serif text-2xl sm:text-3xl lg:text-[34px] xl:text-4xl text-[#052c22] leading-[1.15] tracking-tight">
-                  Discover the{" "}
-                  <span className="italic font-light text-stone-400 whitespace-nowrap block">
+                <h2 className="hero-reveal font-serif text-[#052c22] tracking-tight">
+                  <span className="block text-4xl sm:text-5xl lg:text-6xl leading-[1.05]">
+                    Discover the
+                  </span>
+                  <span className="italic font-light text-stone-400 whitespace-nowrap block text-2xl sm:text-3xl lg:text-[32px] xl:text-4xl leading-[1.15] mt-1">
                     Signature 12 Flavours
                   </span>
                 </h2>
