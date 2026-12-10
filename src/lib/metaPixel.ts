@@ -24,6 +24,16 @@ export function trackEvent(event: string, params: FbqParams = {}, eventId?: stri
     }
 }
 
+/** Custom event (not a Meta standard event), e.g. AdLanding. */
+export function trackCustomEvent(event: string, params: FbqParams = {}) {
+    if (!canTrack()) return;
+    try {
+        window.fbq!("trackCustom", event, params);
+    } catch {
+        /* ignore */
+    }
+}
+
 export function trackPageView() {
     if (!canTrack()) return;
     try {

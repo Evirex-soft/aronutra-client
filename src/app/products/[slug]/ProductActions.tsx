@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { trackEvent, itemsPayload } from "@/lib/metaPixel";
+import { trackEvent, trackCustomEvent, itemsPayload } from "@/lib/metaPixel";
 import { Minus, Plus, Heart, ShoppingBag, ArrowRight } from "lucide-react";
 import { IProduct } from "@/types/product";
 import { useCart } from "@/app/contexts/CartContext";
@@ -43,6 +43,18 @@ export default function ProductActions({
         );
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [product._id, activeVariant?._id]);
+
+    // Meta Pixel: custom AdLanding event when a visitor arrives from a Meta ad click (fbclid / utm_source)
+    useEffect(() => {
+        const q = new URLSearchParams(window.location.search);
+        if (q.has("fbclid") || /facebook|instagram|meta/i.test(q.get("utm_source") || "")) {
+            trackCustomEvent("AdLanding", {
+                content_name: product.name,
+                content_ids: [product._id],
+                utm_campaign: q.get("utm_campaign") || undefined,
+            });
+        }
+    }, [product._id]);
 
     const isPackage = product.productType === "PACKAGE";
     const hasVariants = product.variants && product.variants.length > 0;
