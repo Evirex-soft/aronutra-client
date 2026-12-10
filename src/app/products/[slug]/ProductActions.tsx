@@ -54,7 +54,7 @@ export default function ProductActions({
                 utm_campaign: q.get("utm_campaign") || undefined,
             });
         }
-    }, [product._id]);
+    }, [product._id, product.name]);
 
     const isPackage = product.productType === "PACKAGE";
     const hasVariants = product.variants && product.variants.length > 0;
