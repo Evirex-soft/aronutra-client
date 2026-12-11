@@ -1,7 +1,9 @@
 // Meta (Facebook) Pixel helpers. Tracking only — no UI.
 // The pixel ID defaults to the AroNutra Pixel and can be overridden with NEXT_PUBLIC_META_PIXEL_ID.
 
-export const META_PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID || "1494537272854821";
+// Only a numeric override is accepted, so an empty or mistyped Vercel env var can't disable the pixel.
+const envPixelId = (process.env.NEXT_PUBLIC_META_PIXEL_ID || "").trim();
+export const META_PIXEL_ID = /^\d+$/.test(envPixelId) ? envPixelId : "1494537272854821";
 
 type FbqParams = Record<string, unknown>;
 
