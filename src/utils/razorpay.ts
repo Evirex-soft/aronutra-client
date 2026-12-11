@@ -64,8 +64,8 @@ export async function openRazorpay(
                             razorpay_payment_id: response.razorpay_payment_id,
                             razorpay_signature: response.razorpay_signature,
                         },
-                        userId: user.id,
-                        userEmail: user.email,
+                        userId: user?.id,
+                        userEmail: user?.email || formData.email,
                     }),
                 });
 
@@ -83,7 +83,7 @@ export async function openRazorpay(
                     clearCart();
                     localStorage.removeItem("checkout_data");
                     localStorage.setItem(STORAGE_KEYS.LAST_USED_ADDRESS, JSON.stringify(formData));
-                    router.push(`/order-confirmation/${result.orderId}`);
+                    router.push(`/order-confirmation/${result.orderId}?t=${result.token}`);
                 } else {
                     toast.error(result.message || "Verification failed. Contact Support.");
                 }

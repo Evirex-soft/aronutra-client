@@ -1,6 +1,18 @@
 import dbConnect from "@/lib/mongoose";
 import Order, { IOrder } from "@/models/Order";
 import mongoose from "mongoose";
+import crypto from "crypto";
+
+// Signed per-order token so a guest can open only their own confirmation page.
+export function orderToken(orderId: string) {
+    return crypto.createHmac("sha256", process.env.NEXTAUTH_SECRET!).update(`order:${orderId}`).digest("hex");
+}
+
+export function isValidOrderToken(orderId: string, token?: string) {
+    const expected = Buffer.from(orderToken(orderId));
+    const given = Buffer.from(token || "");
+    return given.length === expected.length && crypto.timingSafeEqual(given, expected);
+}
 
 export async function getOrderById(orderId: string): Promise<IOrder | null> {
     try {

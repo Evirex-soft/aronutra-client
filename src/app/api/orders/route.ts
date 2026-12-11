@@ -9,6 +9,9 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import Notification from "@/models/Notification";
 import crypto from "crypto";
+import User from "@/models/User";
+import { orderToken } from "@/lib/services/order";
+import { addressSchema } from "@/utils/validations";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
@@ -33,10 +36,14 @@ export async function POST(req: Request) {
             }
         }
 
+        // The server decides the owner: never trust a userId sent by the browser.
+        const userId = (session?.user as { id?: string } | undefined)?.id
+            || await findOrCreateGuestUser(body.shippingAddress);
+
         // Check if an order for this user with these exact items 
         // was created in the last 30 seconds (Simple Idempotency)
         const existingOrder = await Order.findOne({
-            userId: body.userId,
+            userId,
             totalAmount: body.totals.finalTotal,
             createdAt: { $gte: new Date(Date.now() - 30000) } // 30 seconds ago
         });
@@ -45,6 +52,7 @@ export async function POST(req: Request) {
             return NextResponse.json({
                 success: true,
                 orderId: existingOrder.orderId,
+                token: orderToken(existingOrder.orderId),
                 message: "Duplicate order prevented"
             }, { status: 200 });
         }
@@ -54,7 +62,7 @@ export async function POST(req: Request) {
 
         const orderData = {
             orderId: generatedOrderId,
-            userId: body.userId || "GUEST",
+            userId,
             items: body.items.map((item: any) => ({
                 productId: item._id,
                 name: item.name,
@@ -202,7 +210,8 @@ export async function POST(req: Request) {
         return NextResponse.json({
             success: true,
             orderId: newOrder.orderId,
-            orderNumber: newOrder.orderId
+            orderNumber: newOrder.orderId,
+            token: orderToken(newOrder.orderId)
         }, { status: 201 });
 
     } catch (error: any) {
@@ -211,5 +220,46 @@ export async function POST(req: Request) {
             success: false,
             message: error.message
         }, { status: 500 });
+    }
+}
+
+// Guest checkout: link the order to the account with this email, or create one (no password;
+// the customer can set one later via Forgot Password). Phone is stored but never used to match,
+// because it is unverified and not unique.
+async function findOrCreateGuestUser(address: unknown): Promise<string> {
+    const parsed = addressSchema.safeParse(address);
+    if (!parsed.success) throw new Error(parsed.error.issues[0].message);
+    const { fullName, phone, streetAddress, city, state, pincode } = parsed.data;
+    const email = parsed.data.email.trim().toLowerCase();
+
+    const findByEmail = () => User.findOne({ email }).collation({ locale: "en", strength: 2 });
+
+    const existing = await findByEmail();
+    if (existing) return existing._id.toString();
+
+    try {
+        const newUser = await User.create({
+            name: fullName,
+            email,
+            phone,
+            address: { street: streetAddress, city, state, pinCode: pincode },
+            provider: "credentials",
+        });
+
+        await Notification.create({
+            title: "New Customer Registered",
+            message: `${newUser.name} has registered.`,
+            type: "CUSTOMER",
+            link: `/customers/${newUser._id}`,
+        });
+
+        return newUser._id.toString();
+    } catch (error) {
+        // Another request created the same email at the same moment: use that account.
+        if ((error as { code?: number })?.code === 11000) {
+            const user = await findByEmail();
+            if (user) return user._id.toString();
+        }
+        throw error;
     }
 }

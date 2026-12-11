@@ -3,15 +3,26 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import OrderActions from "./OrderActions";
 import OrderSuccessAnimation from "./OrderAnimation";
-import { getOrderById } from "@/lib/services/order";
+import { getOrderById, isValidOrderToken } from "@/lib/services/order";
 import Link from "next/link";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 
 
-export default async function OrderSuccessPage({ params }: { params: Promise<{ orderId: string }> }) {
+export default async function OrderSuccessPage({ params, searchParams }: {
+    params: Promise<{ orderId: string }>;
+    searchParams: Promise<{ t?: string }>;
+}) {
     const { orderId } = await params;
-    const order = await getOrderById(orderId);
+    const { t } = await searchParams;
+    const [order, session] = await Promise.all([getOrderById(orderId), getServerSession(authOptions)]);
 
     if (!order) return notFound();
+
+    // Only the order's owner (logged in) or the holder of its signed link may see it.
+    const sessionUserId = (session?.user as { id?: string } | undefined)?.id;
+    const isOwner = !!sessionUserId && order.userId === sessionUserId;
+    if (!isOwner && !isValidOrderToken(order.orderId, t)) return notFound();
 
     const isPaid = order?.paymentDetails.status === "Paid";
 

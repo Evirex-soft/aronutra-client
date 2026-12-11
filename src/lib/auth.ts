@@ -26,6 +26,10 @@ export const authOptions: NextAuthOptions = {
                 if (!user) throw new Error("No account found with this email");
 
                 // 2. If user exists but registered via Google (no password)
+                // Guest-checkout accounts have no password until the customer sets one.
+                if (user.provider !== "google" && !user.password) {
+                    throw new Error("No password set for this account yet. Please use Forgot Password to create one.");
+                }
                 if (user.provider === "google" || !user.password) {
                     throw new Error("This account is linked with Google. Please sign in using the Google button.");
                 }
