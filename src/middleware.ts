@@ -9,7 +9,6 @@ export default withAuth({
 export const config = {
     matcher: [
         "/wishlist/:path*",
-        "/order-confirmation/:path*",
         "/orders/:path*",
         "/profile/:path*",
     ],

@@ -169,20 +169,7 @@ export default function CheckoutAddressPage() {
       return
     }
 
-    const user = session?.user as { id?: string; email?: string } | undefined
-
-    if (!user?.id || !user?.email) {
-      toast.info("Please sign in to complete your purchase")
-
-      // Save their progress so they don't have to re-type the address
-      localStorage.setItem(STORAGE_KEYS.SHIPPING_ADDRESS, JSON.stringify(formData))
-
-      const returnPath = encodeURIComponent("/cart-checkout-address");
-      // Redirect to login with a callback return to this page
-      router.push(`/login?callbackUrl=${returnPath}`)
-      return
-    }
-
+    // Guests can pay too: the server links the order to an account by email.
     if (!checkoutData) return;
 
     setIsLoading(true);
